@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schema Builder Pro • Full-Stack Database Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-section">
+                <div class="logo">
+                    <i class="fas fa-database"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Schema Builder Pro</h1>
+                    <div class="tagline">
+                        <i class="fas fa-bolt"></i>
+                        Generate production-ready database schemas with complete deployment files
+                    </div>
+                </div>
+            </div>
+            <div class="header-controls">
+                <div id="validationStatus" class="validation-badge valid">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Schema Valid</span>
+                </div>
+                <button id="themeToggle" class="theme-toggle">
+                    <i id="themeIcon" class="fas fa-moon"></i>
+                    <span id="themeText">Dark Mode</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-grid">
+            <!-- Left Column: Builder -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">
+                            <i class="fas fa-sliders-h"></i>
+                            Schema Configuration
+                        </h2>
+                        <div class="card-subtitle">Define your database table structure with advanced field types</div>
+                    </div>
+                </div>
+
+                <!-- Table Configuration -->
+                <div class="table-config">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-table"></i>
+                            Table Name
+                        </label>
+                        <input type="text" id="tableName" class="form-input" value="records" 
+                               placeholder="e.g., users, products, orders" oninput="updatePreviews()">
+                        <div id="tableNameError" class="error-message"></div>
+                    </div>
+
+                    <div class="toggle-group">
+                        <label class="toggle">
+                            <input type="checkbox" id="autoCreated" checked onchange="updatePreviews()">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-label">Add automatic created_at timestamp</span>
+                    </div>
+                </div>
+
+                <!-- Fields Container -->
+                <div class="fields-container" id="fieldsContainer">
+                    <!-- Fields will be dynamically added here -->
+                </div>
+
+                <!-- Add Field Button -->
+                <div class="btn-group btn-group-center">
+                    <button class="btn btn-primary" onclick="addField()">
+                        <i class="fas fa-plus-circle"></i>
+                        Add New Field
+                    </button>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="generateCode()">
+                        <i class="fas fa-bolt"></i>
+                        Generate Server Code
+                    </button>
+                    <button class="btn btn-outline" onclick="clearAll()">
+                        <i class="fas fa-trash-alt"></i>
+                        Clear All
+                    </button>
+                    <button class="btn btn-outline" onclick="showFileModal()">
+                        <i class="fas fa-file-archive"></i>
+                        Download Files
+                    </button>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats" id="stats">
+                    <div class="stat">
+                        <div class="stat-value" id="totalFields">0</div>
+                        <div class="stat-label">Total Fields</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="requiredFields">0</div>
+                        <div class="stat-label">Required</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="uniqueFields">0</div>
+                        <div class="stat-label">Unique</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="fileFields">0</div>
+                        <div class="stat-label">Files</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Preview & Output -->
+            <div class="preview-container">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">
+                                <i class="fas fa-eye"></i>
+                                Schema Preview
+                            </h2>
+                            <div class="card-subtitle">Real-time preview of your database schema</div>
+                        </div>
+                    </div>
+
+                    <!-- Preview Tabs -->
+                    <div class="preview-tabs" id="previewTabs">
+                        <button class="preview-tab active" data-tab="sql">
+                            <i class="fas fa-database"></i>
+                            SQL Schema
+                        </button>
+                        <button class="preview-tab" data-tab="friendly">
+                            <i class="fas fa-list-ul"></i>
+                            Field Overview
+                        </button>
+                        <button class="preview-tab" data-tab="both">
+                            <i class="fas fa-columns"></i>
+                            Both Views
+                        </button>
+                    </div>
+
+                    <!-- Preview Content -->
+                    <div class="preview-content">
+                        <!-- SQL Preview -->
+                        <div class="preview-panel active" id="sqlPanel">
+                            <div class="sql-preview" id="sqlPreview">
+                                <span class="sql-comment">-- Add fields to generate SQL schema</span>
+                            </div>
+                        </div>
+
+                        <!-- Friendly Preview -->
+                        <div class="preview-panel" id="friendlyPanel">
+                            <div class="friendly-preview" id="friendlyPreview">
+                                <div class="empty-state">
+                                    <i class="fas fa-clipboard-list"></i>
+                                    <h3>No Fields Yet</h3>
+                                    <p>Add fields to see the overview of your schema structure</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Both Previews -->
+                        <div class="preview-panel" id="bothPanel">
+                            <div style="flex: 1; display: flex; flex-direction: column; gap: 1.5rem;">
+                                <div>
+                                    <h4 style="color: var(--text-primary); margin-bottom: 0.75rem;">SQL Schema</h4>
+                                    <div class="sql-preview" id="bothSqlPreview"></div>
+                                </div>
+                                <div>
+                                    <h4 style="color: var(--text-primary); margin-bottom: 0.75rem;">Field Overview</h4>
+                                    <div class="friendly-preview" id="bothFriendlyPreview"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- File Generation -->
+                <div class="card" style="margin-top: 1.5rem;">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">
+                                <i class="fas fa-file-code"></i>
+                                Additional Files
+                            </h2>
+                            <div class="card-subtitle">Generate deployment configuration files</div>
+                        </div>
+                    </div>
+
+                    <div class="file-options">
+                        <label class="file-option">
+                            <input type="checkbox" id="dockerfile" checked>
+                            <i class="fab fa-docker file-icon"></i>
+                            <span class="file-label">Dockerfile</span>
+                        </label>
+                        <label class="file-option">
+                            <input type="checkbox" id="dockerCompose" checked>
+                            <i class="fab fa-docker file-icon"></i>
+                            <span class="file-label">docker-compose.yml</span>
+                        </label>
+                        <label class="file-option">
+                            <input type="checkbox" id="dockerIgnore" checked>
+                            <i class="fas fa-ban file-icon"></i>
+                            <span class="file-label">.dockerignore</span>
+                        </label>
+                        <label class="file-option">
+                            <input type="checkbox" id="renderYaml" checked>
+                            <i class="fas fa-cloud file-icon"></i>
+                            <span class="file-label">render.yaml</span>
+                        </label>
+                        <label class="file-option">
+                            <input type="checkbox" id="readme" checked>
+                            <i class="fas fa-book file-icon"></i>
+                            <span class="file-label">README.md</span>
+                        </label>
+                        <label class="file-option">
+                            <input type="checkbox" id="envExample" checked>
+                            <i class="fas fa-key file-icon"></i>
+                            <span class="file-label">.env.example</span>
+                        </label>
+                    </div>
+
+                    <div class="btn-group" style="margin-top: 1.5rem;">
+                        <button class="btn btn-outline" onclick="selectAllFiles()">
+                            <i class="fas fa-check-square"></i>
+                            Select All
+                        </button>
+                        <button class="btn btn-outline" onclick="deselectAllFiles()">
+                            <i class="fas fa-square"></i>
+                            Deselect All
+                        </button>
+                        <button class="btn btn-success" onclick="downloadZip()">
+                            <i class="fas fa-file-archive"></i>
+                            Download ZIP
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Code Output -->
+        <div class="code-output">
+            <div class="code-header">
+                <div class="code-title">
+                    <i class="fas fa-code"></i>
+                    Generated Server Code
+                </div>
+                <div class="code-actions">
+                    <button class="btn btn-outline btn-sm" onclick="copyCode()">
+                        <i class="fas fa-copy"></i>
+                        Copy Code
+                    </button>
+                    <button class="btn btn-success btn-sm" onclick="downloadCode()">
+                        <i class="fas fa-download"></i>
+                        Download server.js
+                    </button>
+                    <button class="btn btn-outline btn-sm" onclick="previewCode()">
+                        <i class="fas fa-eye"></i>
+                        Preview
+                    </button>
+                </div>
+            </div>
+            <pre><code id="codeOutput">// Click "Generate Server Code" to create production-ready Express.js server
+// Complete with validation, file uploads, and deployment configuration</code></pre>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- File Modal -->
+    <div class="modal" id="fileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-file-archive"></i>
+                    Download Configuration Files
+                </h3>
+                <button class="modal-close" onclick="hideFileModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="file-options">
+                    <label class="file-option">
+                        <input type="checkbox" id="modalDockerfile" checked>
+                        <i class="fab fa-docker file-icon"></i>
+                        <span class="file-label">Dockerfile</span>
+                        <button class="btn btn-outline btn-sm" onclick="previewFile('dockerfile')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-outline btn-sm" onclick="copyFile('dockerfile')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </label>
+                    <label class="file-option">
+                        <input type="checkbox" id="modalDockerCompose" checked>
+                        <i class="fab fa-docker file-icon"></i>
+                        <span class="file-label">docker-compose.yml</span>
+                        <button class="btn btn-outline btn-sm" onclick="previewFile('docker-compose')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-outline btn-sm" onclick="copyFile('docker-compose')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </label>
+                    <label class="file-option">
+                        <input type="checkbox" id="modalDockerIgnore" checked>
+                        <i class="fas fa-ban file-icon"></i>
+                        <span class="file-label">.dockerignore</span>
+                        <button class="btn btn-outline btn-sm" onclick="previewFile('dockerignore')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-outline btn-sm" onclick="copyFile('dockerignore')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </label>
+                    <label class="file-option">
+                        <input type="checkbox" id="modalRenderYaml" checked>
+                        <i class="fas fa-cloud file-icon"></i>
+                        <span class="file-label">render.yaml</span>
+                        <button class="btn btn-outline btn-sm" onclick="previewFile('render')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-outline btn-sm" onclick="copyFile('render')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </label>
+                    <label class="file-option">
+                        <input type="checkbox" id="modalReadme" checked>
+                        <i class="fas fa-book file-icon"></i>
+                        <span class="file-label">README.md</span>
+                        <button class="btn btn-outline btn-sm" onclick="previewFile('readme')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-outline btn-sm" onclick="copyFile('readme')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </label>
+                    <label class="file-option">
+                        <input type="checkbox" id="modalEnvExample" checked>
+                        <i class="fas fa-key file-icon"></i>
+                        <span class="file-label">.env.example</span>
+                        <button class="btn btn-outline btn-sm" onclick="previewFile('env')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-outline btn-sm" onclick="copyFile('env')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="hideFileModal()">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button class="btn btn-success" onclick="downloadSelectedFiles()">
+                    <i class="fas fa-download"></i>
+                    Download Selected Files
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Preview Modal -->
+    <div class="modal" id="codeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-code"></i>
+                    Server.js Preview
+                </h3>
+                <button class="modal-close" onclick="hideCodeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="file-preview" id="codePreview"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="hideCodeModal()">
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+                <button class="btn btn-success" onclick="copyCode()">
+                    <i class="fas fa-copy"></i>
+                    Copy Code
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Preview Modal -->
+    <div class="modal" id="filePreviewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="filePreviewTitle"></h3>
+                <button class="modal-close" onclick="hideFilePreviewModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="file-preview" id="filePreviewContent"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="hideFilePreviewModal()">
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+                <button class="btn btn-success" onclick="copyFileFromPreview()">
+                    <i class="fas fa-copy"></i>
+                    Copy
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Type Modal -->
+    <div class="modal" id="fileTypeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-file-upload"></i>
+                    Configure File Upload
+                </h3>
+                <button class="modal-close" onclick="hideFileTypeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Maximum File Size (MB)</label>
+                    <input type="number" id="fileMaxSize" class="form-input" value="10" min="1" max="100">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Allowed File Types</label>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <label class="field-option">
+                            <input type="radio" name="fileTypeOption" value="all" checked onchange="toggleFileTypes()">
+                            <span class="field-option-label">Allow All File Types</span>
+                        </label>
+                        <label class="field-option">
+                            <input type="radio" name="fileTypeOption" value="specific" onchange="toggleFileTypes()">
+                            <span class="field-option-label">Select Specific File Types</span>
+                        </label>
+                    </div>
+                </div>
+                <div id="fileTypesContainer" style="display: none;">
+                    <div class="file-options" style="grid-template-columns: repeat(2, 1fr);">
+                        <label class="file-option">
+                            <input type="checkbox" id="fileTypeImage" checked>
+                            <i class="fas fa-image file-icon"></i>
+                            <span class="file-label">Images (jpg, png, gif)</span>
+                        </label>
+                        <label class="file-option">
+                            <input type="checkbox" id="fileTypePdf">
+                            <i class="fas fa-file-pdf file-icon"></i>
+                            <span class="file-label">PDF (.pdf)</span>
+                        </label>
+                        <label class="file-option">
+                            <input type="checkbox" id="fileTypeDoc">
+                            <i class="fas fa-file-word file-icon"></i>
+                            <span class="file-label">Documents (doc, docx)</span>
+                        </label>
+                        <label class="file-option">
+                            <input type="checkbox" id="fileTypeExcel">
+                            <i class="fas fa-file-excel file-icon"></i>
+                            <span class="file-label">Excel (xls, xlsx)</span>
+                        </label>
+                        <label class="file-option">
+                            <input type="checkbox" id="fileTypeText">
+                            <i class="fas fa-file-alt file-icon"></i>
+                            <span class="file-label">Text Files (.txt)</span>
+                        </label>
+                        <label class="file-option">
+                            <input type="checkbox" id="fileTypeArchive">
+                            <i class="fas fa-file-archive file-icon"></i>
+                            <span class="file-label">Archives (zip, rar)</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="hideFileTypeModal()">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button class="btn btn-success" onclick="saveFileConfiguration()">
+                    <i class="fas fa-save"></i>
+                    Save Configuration
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
